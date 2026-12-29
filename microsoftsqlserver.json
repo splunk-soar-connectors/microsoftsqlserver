@@ -14,9 +14,9 @@
     "utctime_updated": "2026-12-29T08:02:26.033783Z",
     "package_name": "phantom_microsoftsqlserver",
     "main_module": "microsoftsqlserver_connector.py",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "Microsoft SQL Server 2019"
@@ -914,14 +914,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "pymssql",
-                "input_file": "wheels/py39/pymssql-2.3.11-cp39-cp39-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
