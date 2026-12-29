@@ -1,7 +1,7 @@
 # Microsoft SQL Server
 
 Publisher: Splunk <br>
-Connector Version: 3.0.0 <br>
+Connector Version: 3.1.0 <br>
 Product Vendor: Microsoft <br>
 Product Name: Microsoft SQL Server <br>
 Minimum Product Version: 6.3.0
