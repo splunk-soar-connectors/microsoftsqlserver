@@ -926,7 +926,8 @@
         "wheel": [
             {
                 "module": "pymssql",
-                "input_file": "wheels/py313/pymssql-2.3.11-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+                "input_file": "wheels/py313/pymssql-2.3.11-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+                "input_file_aarch64": "wheels/py313/pymssql-2.3.11-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
             }
         ]
     }
