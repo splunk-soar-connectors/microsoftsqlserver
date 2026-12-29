@@ -29,7 +29,17 @@ def display_query_results(provides, all_results, context):
             # ctx_result['description_headers'] = ["name", "type_code", "display_size", "internal_size", "precision", "scale", "null_ok"]
 
             data = reformat_data(
-                result.get_data(), ["name", "type_code", "display_size", "internal_size", "precision", "scale", "null_ok"], add_datasets_as_rows
+                result.get_data(),
+                [
+                    "name",
+                    "type_code",
+                    "display_size",
+                    "internal_size",
+                    "precision",
+                    "scale",
+                    "null_ok",
+                ],
+                add_datasets_as_rows,
             )
 
             if data:

@@ -15,7 +15,9 @@
 #
 
 # responses
-MSSQLSERVER_ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+MSSQLSERVER_ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 DEFAULT_TIMEOUT = 30
 
 # encryption config

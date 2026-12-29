@@ -88,7 +88,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
                 col_type = description[i][1]
 
                 # convert dates to iso8601
-                if self._datetime_to_iso8601 and isinstance(value, (datetime.datetime, datetime.date)):
+                if self._datetime_to_iso8601 and isinstance(
+                    value, (datetime.datetime, datetime.date)
+                ):
                     row[i] = value.isoformat()
 
                 elif col_type == 2 and value is not None and isinstance(value, bytes):
@@ -100,7 +102,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
                         row[i] = f"0x{binascii.hexlify(value).decode().upper()}"
 
                 # catchall for oddball column types
-                elif self._default_to_string and not (isinstance(value, str) or isinstance(value, int) or isinstance(value, float)):
+                elif self._default_to_string and not (
+                    isinstance(value, str) or isinstance(value, int) or isinstance(value, float)
+                ):
                     row[i] = str(value)
 
         return dataset
@@ -118,7 +122,15 @@ class MicrosoftSqlServerConnector(BaseConnector):
         return newdataset
 
     def _description_to_dict(self, description):
-        description_labels = ["name", "type_code", "display_size", "internal_size", "precision", "scale", "null_ok"]
+        description_labels = [
+            "name",
+            "type_code",
+            "display_size",
+            "internal_size",
+            "precision",
+            "scale",
+            "null_ok",
+        ]
         ret = dict()
         for col in description:
             ret[col[0]] = newcol = dict()
@@ -176,7 +188,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
                 all_datasets += [{"dataset": dataset, "description": description}]
 
                 summary[f"dataset:{num_dataset}:rows"] = len(dataset)
-                summary[f"dataset:{num_dataset}:columns"] = len(dataset[0]) if len(dataset) > 0 else 0
+                summary[f"dataset:{num_dataset}:columns"] = (
+                    len(dataset[0]) if len(dataset) > 0 else 0
+                )
                 num_dataset += 1
                 summary["num_datasets"] = num_dataset
 
@@ -186,7 +200,11 @@ class MicrosoftSqlServerConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, [])
         except Exception as ex:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, "Unable to retrieve results from query", self._get_error_message_from_exception(ex))
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Unable to retrieve results from query",
+                    self._get_error_message_from_exception(ex),
+                )
             )
 
         action_result.update_summary(summary)
@@ -207,11 +225,17 @@ class MicrosoftSqlServerConnector(BaseConnector):
         try:
             self._cursor.execute(query, format_vars)
         except Exception as ex:
-            return action_result.set_status(phantom.APP_ERROR, "Error searching for schema", self._get_error_message_from_exception(ex))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Error searching for schema",
+                self._get_error_message_from_exception(ex),
+            )
 
         results = self._cursor.fetchall()
         if len(results) == 0:
-            return action_result.set_status(phantom.APP_ERROR, "The specified schema could not be found")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The specified schema could not be found"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -223,20 +247,32 @@ class MicrosoftSqlServerConnector(BaseConnector):
         try:
             self._cursor.execute(query, format_vars)
         except Exception as ex:
-            return action_result.set_status(phantom.APP_ERROR, "Error searching for table", self._get_error_message_from_exception(ex))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Error searching for table",
+                self._get_error_message_from_exception(ex),
+            )
 
         results = self._cursor.fetchall()
         if len(results) == 0:
-            return action_result.set_status(phantom.APP_ERROR, "The specified table could not be found")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The specified table could not be found"
+            )
         elif check_single and len(results) > 1:  # There is more than 1 table
-            return action_result.set_status(phantom.APP_ERROR, "More than 1 table has that name, specify a table schema")
+            return action_result.set_status(
+                phantom.APP_ERROR, "More than 1 table has that name, specify a table schema"
+            )
 
         return phantom.APP_SUCCESS
 
     def _get_format_vars(self, param):
         format_vars = param.get("format_vars")
         if format_vars:
-            format_vars = tuple(next(csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")))
+            format_vars = tuple(
+                next(
+                    csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")
+                )
+            )
         return format_vars
 
     def _handle_test_connectivity(self, param):
@@ -245,7 +281,11 @@ class MicrosoftSqlServerConnector(BaseConnector):
         try:
             self._cursor.execute(query)
         except Exception as ex:
-            return action_result.set_status(phantom.APP_ERROR, "Test Connectivity Failed", self._get_error_message_from_exception(ex))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Test Connectivity Failed",
+                self._get_error_message_from_exception(ex),
+            )
 
         for row in self._cursor:
             self.save_progress(f"{row[0]}")
@@ -278,9 +318,13 @@ class MicrosoftSqlServerConnector(BaseConnector):
                 ]
             )
         else:
-            self.debug_print("WARNING: TLS server certificate verification is disabled for this asset.")
+            self.debug_print(
+                "WARNING: TLS server certificate verification is disabled for this asset."
+            )
 
-        temp_conf = tempfile.NamedTemporaryFile(mode="w", prefix="mssql_freetds_", suffix=".conf", delete=False)
+        temp_conf = tempfile.NamedTemporaryFile(
+            mode="w", prefix="mssql_freetds_", suffix=".conf", delete=False
+        )
         self._freetds_conf_path = temp_conf.name
         try:
             temp_conf.write("\n".join(lines) + "\n")
@@ -297,10 +341,14 @@ class MicrosoftSqlServerConnector(BaseConnector):
         dbname = param["database"]
         table_schema = param.get("table_schema")
 
-        if phantom.is_fail(self._check_for_valid_table(action_result, table_name, not bool(table_schema))):
+        if phantom.is_fail(
+            self._check_for_valid_table(action_result, table_name, not bool(table_schema))
+        ):
             return phantom.APP_ERROR
 
-        query = "SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = %s AND TABLE_CATALOG = %s"
+        query = (
+            "SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = %s AND TABLE_CATALOG = %s"
+        )
 
         if table_schema:
             if phantom.is_fail(self._check_for_valid_schema(action_result, table_schema)):
@@ -314,7 +362,11 @@ class MicrosoftSqlServerConnector(BaseConnector):
             self._cursor.execute(query, format_vars)
         except Exception as ex:
             self.error_print("Error listing columns")
-            return action_result.set_status(phantom.APP_ERROR, "Error listing columns", self._get_error_message_from_exception(ex))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Error listing columns",
+                self._get_error_message_from_exception(ex),
+            )
 
         ret_val, results = self._get_query_results(action_result)
         if phantom.is_fail(ret_val):
@@ -334,7 +386,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
         dbname = param.get("database")
         table_schema = param.get("table_schema")
 
-        query = "SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = %s AND TABLE_CATALOG = %s"
+        query = (
+            "SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = %s AND TABLE_CATALOG = %s"
+        )
 
         if table_schema:
             if phantom.is_fail(self._check_for_valid_schema(action_result, table_schema)):
@@ -348,7 +402,11 @@ class MicrosoftSqlServerConnector(BaseConnector):
             self._cursor.execute(query, format_vars)
         except Exception as ex:
             self.error_print("Error listing tables")
-            return action_result.set_status(phantom.APP_ERROR, "Error listing tables", self._get_error_message_from_exception(ex))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Error listing tables",
+                self._get_error_message_from_exception(ex),
+            )
 
         ret_val, results = self._get_query_results(action_result)
         if phantom.is_fail(ret_val):
@@ -387,7 +445,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
                 else:
                     self._cursor.execute(query)
         except Exception as ex:
-            return action_result.set_status(phantom.APP_ERROR, "Error running query", self._get_error_message_from_exception(ex))
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error running query", self._get_error_message_from_exception(ex)
+            )
 
         if non_query:
             action_result.update_summary({"num_rows": 0})
@@ -401,7 +461,11 @@ class MicrosoftSqlServerConnector(BaseConnector):
             try:
                 self._connection.commit()
             except Exception as ex:
-                return action_result.set_status(phantom.APP_ERROR, "unable to commit changes", self._get_error_message_from_exception(ex))
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "unable to commit changes",
+                    self._get_error_message_from_exception(ex),
+                )
 
         for row in results:
             action_result.add_data(row)
@@ -419,7 +483,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
         # from initialize to here.
         if phantom.is_fail(self._connect_sql(param)):
             action_result = self.add_action_result(ActionResult(dict(param)))
-            action_result.set_status(phantom.APP_ERROR, "Unable to connect to host: {}".format(param["host"]))
+            action_result.set_status(
+                phantom.APP_ERROR, "Unable to connect to host: {}".format(param["host"])
+            )
             return phantom.APP_ERROR
 
         # Get the action that we are supposed to execute for this App Run
@@ -453,7 +519,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
         password = config["password"]
         port = config.get("port", 1433)
         encryption = config.get("encryption", MSSQLSERVER_ENCRYPTION_DEFAULT)
-        verify_server_cert = config.get("verify_server_cert", MSSQLSERVER_VERIFY_SERVER_CERT_DEFAULT)
+        verify_server_cert = config.get(
+            "verify_server_cert", MSSQLSERVER_VERIFY_SERVER_CERT_DEFAULT
+        )
         ca_file = config.get("ca_file", MSSQLSERVER_CA_FILE_DEFAULT)
         host = param.get("host", config["host"])
         database = param.get("database", config["database"])
@@ -473,7 +541,9 @@ class MicrosoftSqlServerConnector(BaseConnector):
             self._connection = pymssql.connect(host, username, password, database, port=port)  # pylint: disable=no-member
             self._cursor = self._connection.cursor()
         except Exception as ex:
-            return self._initialize_error("Error authenticating with database", self._get_error_message_from_exception(ex))
+            return self._initialize_error(
+                "Error authenticating with database", self._get_error_message_from_exception(ex)
+            )
 
         # check for the connection to the host
         if self._cursor is None:
@@ -512,7 +582,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -544,7 +616,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
