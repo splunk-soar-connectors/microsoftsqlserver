@@ -91,7 +91,7 @@ def reformat_data(data, description_headers, add_datasets_as_rows):
         index = 0
         headers = []
 
-        for i, row in enumerate(data):
+        for _i, row in enumerate(data):
             newheaders = sorted(row.keys())
             if set(headers) != set(newheaders):
                 headers = newheaders
