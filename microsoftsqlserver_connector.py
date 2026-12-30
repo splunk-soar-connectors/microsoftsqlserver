@@ -31,7 +31,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from pymssql import OperationalError
 
-from microsoftsqlserver_consts import *
+import microsoftsqlserver_consts as consts
 
 
 class RetVal(tuple):
@@ -149,7 +149,7 @@ class MicrosoftSqlServerConnector(BaseConnector):
         """
 
         error_code = None
-        error_message = MSSQLSERVER_ERROR_MESSAGE_UNAVAILABLE
+        error_message = consts.MSSQLSERVER_ERROR_MESSAGE_UNAVAILABLE
         self.error_print(f"Traceback: {traceback.format_stack()}")
         try:
             if hasattr(e, "args"):
@@ -299,16 +299,16 @@ class MicrosoftSqlServerConnector(BaseConnector):
         # known bug in pymssql. As a workaround, we write a temporary FreeTDS config file with
         # the desired encryption setting and point the FREETDSCONF environment variable at it
         # before opening the connection. The temp file is cleaned up in finalize().
-        encryption = (encryption or MSSQLSERVER_ENCRYPTION_DEFAULT).lower()
-        if encryption not in MSSQLSERVER_ENCRYPTION_VALID_VALUES:
-            encryption = MSSQLSERVER_ENCRYPTION_DEFAULT
+        encryption = (encryption or consts.MSSQLSERVER_ENCRYPTION_DEFAULT).lower()
+        if encryption not in consts.MSSQLSERVER_ENCRYPTION_VALID_VALUES:
+            encryption = consts.MSSQLSERVER_ENCRYPTION_DEFAULT
 
         lines = [
             "[global]",
             f"encryption = {encryption}",
         ]
         if verify_server_cert:
-            ca_file = (ca_file or MSSQLSERVER_CA_FILE_DEFAULT).strip()
+            ca_file = (ca_file or consts.MSSQLSERVER_CA_FILE_DEFAULT).strip()
             if not ca_file or any(character in ca_file for character in "\r\n\x00"):
                 raise ValueError("Invalid CA file path")
             lines.extend(
@@ -518,11 +518,11 @@ class MicrosoftSqlServerConnector(BaseConnector):
         username = config["username"]
         password = config["password"]
         port = config.get("port", 1433)
-        encryption = config.get("encryption", MSSQLSERVER_ENCRYPTION_DEFAULT)
+        encryption = config.get("encryption", consts.MSSQLSERVER_ENCRYPTION_DEFAULT)
         verify_server_cert = config.get(
-            "verify_server_cert", MSSQLSERVER_VERIFY_SERVER_CERT_DEFAULT
+            "verify_server_cert", consts.MSSQLSERVER_VERIFY_SERVER_CERT_DEFAULT
         )
-        ca_file = config.get("ca_file", MSSQLSERVER_CA_FILE_DEFAULT)
+        ca_file = config.get("ca_file", consts.MSSQLSERVER_CA_FILE_DEFAULT)
         host = param.get("host", config["host"])
         database = param.get("database", config["database"])
         param["host"] = host
@@ -603,7 +603,7 @@ if __name__ == "__main__":
         try:
             login_url = BaseConnector._get_phantom_base_url() + "login"
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -617,7 +617,7 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+                login_url, verify=verify, data=data, headers=headers, timeout=consts.DEFAULT_TIMEOUT
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
