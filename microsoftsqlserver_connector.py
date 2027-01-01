@@ -97,7 +97,7 @@ class MicrosoftSqlServerConnector(BaseConnector):
                     try:
                         date_from_byte = self._bytes_to_date(value)
                         row[i] = str(date_from_byte)
-                    except:
+                    except BaseException:
                         self.debug_print("Binary Data")
                         row[i] = f"0x{binascii.hexlify(value).decode().upper()}"
 
