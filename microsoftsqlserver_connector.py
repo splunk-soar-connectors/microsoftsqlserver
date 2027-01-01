@@ -1,4 +1,4 @@
-# File: microsoftsqlserver_connector.py
+# This source file is microsoftsqlserver_connector.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
@@ -117,8 +117,6 @@ class MicrosoftSqlServerConnector(BaseConnector):
             for i, col in enumerate(row):
                 dictrow[description[i][0]] = col
 
-        # cooler to use list comprehension, but indecipherable
-        # {description[i][0]:col for row in dataset for i, col in enumerate(row)}
         return newdataset
 
     def _description_to_dict(self, description):
@@ -171,7 +169,6 @@ class MicrosoftSqlServerConnector(BaseConnector):
     def _get_query_results(self, action_result):
         summary = {"num_datasets": 0}
 
-        # dataset_results = {}
         all_datasets = []
         try:
             num_dataset = 0

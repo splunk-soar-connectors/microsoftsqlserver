@@ -1,4 +1,4 @@
-# File: microsoftsqlserver_view.py
+# This source file is microsoftsqlserver_view.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
@@ -14,7 +14,6 @@
 # and limitations under the License.
 #
 #
-# from django.http import HttpResponse
 import json
 
 
@@ -25,8 +24,6 @@ def display_query_results(provides, all_results, context):
             ctx_result = {"param": result.get_param()}
 
             add_datasets_as_rows = ctx_result["param"].get("add_datasets_as_rows", False)
-            # ctx_result['add_datasets_as_rows'] = add_datasets_as_rows
-            # ctx_result['description_headers'] = ["name", "type_code", "display_size", "internal_size", "precision", "scale", "null_ok"]
 
             data = reformat_data(
                 result.get_data(),
@@ -44,9 +41,6 @@ def display_query_results(provides, all_results, context):
 
             if data:
                 ctx_result["tables"] = data
-
-            # ctx_result['headers'] = data[0]['headers']
-            # ctx_result['rows'] = data[0]['rows']
 
             summary = result.get_summary()
             if summary:
